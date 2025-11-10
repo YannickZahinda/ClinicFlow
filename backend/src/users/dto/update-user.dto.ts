@@ -1,0 +1,28 @@
+import { IsOptional, IsEmail, IsString, MinLength } from 'class-validator';
+import { UserRole } from 'src/entities/user.entity';
+
+export class UpdateUserDto {
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  firstName?: string;
+
+  @IsOptional()
+  @IsString()
+  lastName?: string;
+
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(6)
+  password?: string;
+
+  @IsOptional()
+  role?: UserRole
+}
