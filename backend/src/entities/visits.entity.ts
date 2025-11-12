@@ -1,6 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, ManyToOne, Column, CreateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { ApiProperty } from '@nestjs/swagger';
 import { Patient } from './patient.entity';
-// import { Doctor } from './doctor.entity';
+import { User } from './user.entity';
 
 export enum VisitStatus {
   WAITING = 'waiting',
@@ -17,24 +18,33 @@ export enum TriageLevel {
 
 @Entity('visits')
 export class Visit {
+  @ApiProperty({ description: 'Unique identifier for the visit' })
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-//   @ManyToOne(() => Patient, patient => patient.visits, { eager: true })
-//   patient: Patient;
+  @ApiProperty({ description: 'Patient linked to this visit' })
+  @ManyToOne(() => Patient, { eager: true, nullable: false })
+  patient: Patient;
 
-//   @ManyToOne(() => Doctor, doctor => doctor.visits, { eager: true, nullable: true })
-//   doctor?: Doctor;
+  @ApiProperty({ description: 'Receptionist who registered the visit' })
+  @ManyToOne(() => User, { eager: true, nullable: false })
+  receptionist: User;
 
+  @ApiProperty({ enum: VisitStatus, default: VisitStatus.WAITING })
   @Column({ type: 'enum', enum: VisitStatus, default: VisitStatus.WAITING })
   status: VisitStatus;
 
+  @ApiProperty({ enum: TriageLevel, default: TriageLevel.NORMAL })
   @Column({ type: 'enum', enum: TriageLevel, default: TriageLevel.NORMAL })
   triageLevel: TriageLevel;
 
-  @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
-  checkInTime: Date;
+  @ApiProperty({ description: 'Scheduled time of the visit', required: false })
+  @Column({ type: 'timestamp', nullable: true })
+  scheduledAt?: Date;
 
-  @Column({ type: 'integer', nullable: true })
-  estimatedWaitTime: number;
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

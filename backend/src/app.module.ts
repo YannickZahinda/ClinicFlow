@@ -9,6 +9,7 @@ import { ClinicLogger } from './common/logger/logger.service';
 import { LoggerMiddleware } from './common/logger/logger.middleware';
 import { AuthModule } from './auth/auth.module';
 import { PatientsModule } from './patients/patients.module';
+import { VisitsModule } from './visits/visits.module';
 
 @Module({
   imports: [
@@ -26,7 +27,8 @@ import { PatientsModule } from './patients/patients.module';
     }),
     PatientsModule,
     UsersModule,
-    AuthModule
+    AuthModule,
+    VisitsModule
   ],
   controllers: [AppController],
   providers: [AppService],
