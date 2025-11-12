@@ -2,7 +2,6 @@ import {
   Injectable,
   ConflictException,
   NotFoundException,
-  LoggerService,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -11,12 +10,14 @@ import { User, UserRole } from '../entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ClinicLogger } from 'src/common/logger/logger.service';
+import { PatientsService } from 'src/patients/patients.service';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
+    private readonly patientsService: PatientsService,
     private logger: ClinicLogger,
   ) {}
 
@@ -41,9 +42,6 @@ export class UsersService {
       if (existing) {
         this.logger.warn(
           `Attempted to create user with existing email: ${email}`,
-          {
-            context: 'UsersService.create',
-          },
         );
         throw new ConflictException('Email already in use');
       }
@@ -62,60 +60,88 @@ export class UsersService {
 
       const saved = await this.userRepo.save(user);
 
-      this.logger.log(`User created successfully: ${email}`, {
-        context: 'UsersService.create',
-      });
+      this.logger.log(`User created successfully: ${email}`);
+
+      // ✅ Automatically create related profile depending on role
+      switch (saved.role) {
+        case UserRole.PATIENT:
+          await this.patientsService.createForUser(saved, createUserDto.patient);
+          this.logger.log(`Patient profile created for user: ${email}`);
+          break;
+
+        case UserRole.DOCTOR:
+          this.logger.log(
+            `Doctor role detected: skipping patient profile creation.`,
+          );
+          break;
+
+        case UserRole.NURSE:
+        case UserRole.RECEPTIONIST:
+        case UserRole.ADMIN:
+          this.logger.log(
+            `No related profile creation required for role: ${saved.role}`,
+          );
+          break;
+
+        default:
+          this.logger.warn(`Unknown role "${saved.role}" for user: ${email}`);
+      }
 
       const { password: _p, ...safe } = saved as any;
       return safe as User;
     } catch (error) {
-      this.logger.error('Failed to create user', error.stack, {
-        context: 'UsersService.create',
-        payload: createUserDto.email ? { email: createUserDto.email } : {},
-      });
-
+      this.logger.error('Failed to create user', error.stack);
       throw error;
     }
   }
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
-  try {
-    const user = await this.userRepo.findOneBy({ id });
-    if (!user) {
-      this.logger.warn(`User with ID ${id} not found`, { context: 'UsersService.update' });
-      throw new NotFoundException(`User with ID ${id} not found`);
-    }
-
-    if (updateUserDto.email && updateUserDto.email !== user.email) {
-      const existing = await this.findByEmail(updateUserDto.email);
-      if (existing) {
-        this.logger.warn(`Email already in use: ${updateUserDto.email}`, { context: 'UsersService.update' });
-        throw new ConflictException('Email already in use');
+    try {
+      const user = await this.userRepo.findOneBy({ id });
+      if (!user) {
+        this.logger.warn(`User with ID ${id} not found`, {
+          context: 'UsersService.update',
+        });
+        throw new NotFoundException(`User with ID ${id} not found`);
       }
+
+      if (updateUserDto.email && updateUserDto.email !== user.email) {
+        const existing = await this.findByEmail(updateUserDto.email);
+        if (existing) {
+          this.logger.warn(`Email already in use: ${updateUserDto.email}`, {
+            context: 'UsersService.update',
+          });
+          throw new ConflictException('Email already in use');
+        }
+      }
+
+      const attrsToUpdate: Partial<User> = { ...updateUserDto };
+
+      if (updateUserDto.password) {
+        const saltRounds = parseInt(process.env.BCRYPT_SALT_ROUNDS || '10', 10);
+        attrsToUpdate.password = await bcrypt.hash(
+          updateUserDto.password,
+          saltRounds,
+        );
+      }
+
+      await this.userRepo.update(id, attrsToUpdate);
+
+      const updated = await this.userRepo.findOneBy({ id });
+      const { password, ...safe } = updated as any;
+
+      this.logger.log(`User updated successfully: ID ${id}`, {
+        context: 'UsersService.update',
+      });
+
+      return safe as User;
+    } catch (error) {
+      this.logger.error(`Failed to update user ID ${id}`, error.stack, {
+        context: 'UsersService.update',
+      });
+      throw error;
     }
-
-    const attrsToUpdate: Partial<User> = { ...updateUserDto };
-
-    if (updateUserDto.password) {
-      const saltRounds = parseInt(process.env.BCRYPT_SALT_ROUNDS || '10', 10);
-      attrsToUpdate.password = await bcrypt.hash(updateUserDto.password, saltRounds);
-    }
-
-    await this.userRepo.update(id, attrsToUpdate);
-
-    const updated = await this.userRepo.findOneBy({ id });
-    const { password, ...safe } = updated as any;
-
-    this.logger.log(`User updated successfully: ID ${id}`, { context: 'UsersService.update' });
-
-    return safe as User;
-
-  } catch (error) {
-    this.logger.error(`Failed to update user ID ${id}`, error.stack, { context: 'UsersService.update' });
-    throw error;
   }
-}
-
 
   async remove(id: string): Promise<void> {
     const result = await this.userRepo.delete(id);

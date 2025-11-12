@@ -8,6 +8,7 @@ import { LoggerModule } from './common/logger/logger.module';
 import { ClinicLogger } from './common/logger/logger.service';
 import { LoggerMiddleware } from './common/logger/logger.middleware';
 import { AuthModule } from './auth/auth.module';
+import { PatientsModule } from './patients/patients.module';
 
 @Module({
   imports: [
@@ -23,8 +24,9 @@ import { AuthModule } from './auth/auth.module';
       autoLoadEntities: true,
       synchronize: true,
     }),
+    PatientsModule,
     UsersModule,
-    AuthModule,
+    AuthModule
   ],
   controllers: [AppController],
   providers: [AppService],

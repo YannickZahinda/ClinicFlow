@@ -1,5 +1,8 @@
-import { IsEmail, IsNotEmpty, MinLength, IsOptional } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsEmail, IsNotEmpty, MinLength, IsOptional, ValidateNested } from 'class-validator';
 import { UserRole } from 'src/entities/user.entity';
+import { CreatePatientDto } from 'src/patients/dto/create-patient.dto';
 
 export class CreateUserDto {
   @IsEmail()
@@ -19,4 +22,10 @@ export class CreateUserDto {
 
   @IsOptional()
   role?: UserRole;
+
+  @ApiProperty({ type: CreatePatientDto, required: false })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreatePatientDto)
+  patient?: CreatePatientDto;
 }
