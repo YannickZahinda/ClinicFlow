@@ -10,6 +10,7 @@ import { LoggerMiddleware } from './common/logger/logger.middleware';
 import { AuthModule } from './auth/auth.module';
 import { PatientsModule } from './patients/patients.module';
 import { VisitsModule } from './visits/visits.module';
+import { QueueModule } from './queues/queues.module';
 
 @Module({
   imports: [
@@ -28,7 +29,8 @@ import { VisitsModule } from './visits/visits.module';
     PatientsModule,
     UsersModule,
     AuthModule,
-    VisitsModule
+    VisitsModule,
+    QueueModule
   ],
   controllers: [AppController],
   providers: [AppService],
