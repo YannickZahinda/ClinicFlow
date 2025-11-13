@@ -1,6 +1,10 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, FindOperator, In } from 'typeorm';
 import { Queue } from 'src/entities/queue.entity';
 import { Visit } from 'src/entities/visits.entity';
 import { ClinicLogger } from 'src/common/logger/logger.service';
@@ -15,17 +19,31 @@ export class QueueService {
 
   async addToQueue(visit: Visit): Promise<Queue> {
     try {
-      // Compute next position
-      const lastEntry = await this.queueRepo.find({
+      if (!visit.doctor) {
+        this.logger.warn(
+          `Visit has no doctor assigned (Visit ID: ${visit.id})`,
+        );
+        throw new BadRequestException('Visit must have a doctor assigned');
+      }
+
+      const doctor = visit.doctor;
+
+      // Get the last queue entry for this doctor
+      const lastEntryForDoctor = await this.queueRepo.find({
+        where: { visit: { doctor } },
         order: { position: 'DESC' },
         take: 1,
+        relations: ['visit', 'visit.patient'],
       });
-      const nextPosition = lastEntry.length ? lastEntry[0].position + 1 : 1;
 
-      // Estimate waiting time (simple example: 15 min per patient)
-      const estimatedWaitingTime = new Date();
-      estimatedWaitingTime.setMinutes(
-        estimatedWaitingTime.getMinutes() + nextPosition * 15,
+      const nextPosition = lastEntryForDoctor.length
+        ? lastEntryForDoctor[0].position + 1
+        : 1;
+
+      // Calculate estimated waiting time based on doctor's average consultation time
+      const now = new Date();
+      const estimatedWaitingTime = new Date(
+        now.getTime() + nextPosition * doctor.avgConsultationTime * 60 * 1000, // ms
       );
 
       const queueEntry = this.queueRepo.create({
@@ -36,9 +54,11 @@ export class QueueService {
       });
 
       const savedEntry = await this.queueRepo.save(queueEntry);
+
       this.logger.log(
-        `Patient added to queue (Visit ID: ${visit.id}, Position: ${nextPosition})`,
+        `Patient added to queue (Visit ID: ${visit.id}, Doctor ID: ${doctor.id}, Position: ${nextPosition})`,
       );
+
       return savedEntry;
     } catch (error) {
       this.logger.error(
@@ -47,6 +67,13 @@ export class QueueService {
       );
       throw new InternalServerErrorException('Failed to add visit to queue');
     }
+  }
+
+  async countQueueForDoctor(doctorId: string): Promise<number> {
+    return this.queueRepo.count({
+      where: { visit: { doctor: { id: doctorId } } },
+      relations: ['visit'],
+    });
   }
 
   //Get full queue, ordered by position

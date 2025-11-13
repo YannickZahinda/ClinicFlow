@@ -17,7 +17,7 @@ export class Patient {
   id: string;
 
   @ApiHideProperty()
-  @OneToOne(() => User, { eager: true, onDelete: 'CASCADE', lazy: true })
+  @OneToOne(() => User, { eager: true, onDelete: 'CASCADE'})
   @JoinColumn()
   user: User;
 

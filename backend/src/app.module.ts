@@ -11,6 +11,9 @@ import { AuthModule } from './auth/auth.module';
 import { PatientsModule } from './patients/patients.module';
 import { VisitsModule } from './visits/visits.module';
 import { QueueModule } from './queues/queues.module';
+import { DoctorService } from './doctors/doctors.service';
+import { DoctorController } from './doctors/doctors.controller';
+import { DoctorModule } from './doctors/doctors.module';
 
 @Module({
   imports: [
@@ -30,7 +33,8 @@ import { QueueModule } from './queues/queues.module';
     UsersModule,
     AuthModule,
     VisitsModule,
-    QueueModule
+    QueueModule,
+    DoctorModule
   ],
   controllers: [AppController],
   providers: [AppService],

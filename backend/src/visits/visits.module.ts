@@ -5,17 +5,19 @@ import { VisitsService } from './visits.service';
 import { VisitsController } from './visits.controller';
 import { PatientsModule } from '../patients/patients.module';
 import { UsersModule } from '../users/users.module';
-import { Patient } from 'src/entities/patient.entity';
-import { QueueModule } from 'src/queues/queues.module';
-import { LoggerModule } from 'src/common/logger/logger.module';
+import { Patient } from '../entities/patient.entity';
+import { QueueModule } from '../queues/queues.module';
+import { LoggerModule } from '../common/logger/logger.module';
+import { DoctorModule } from '../doctors/doctors.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Visit, Patient]),
     forwardRef(() => PatientsModule),
     forwardRef(() => UsersModule),
-    QueueModule,
-    LoggerModule
+    forwardRef(() => QueueModule),
+    LoggerModule,
+    forwardRef(() => DoctorModule)
   ],
   controllers: [VisitsController],
   providers: [VisitsService],

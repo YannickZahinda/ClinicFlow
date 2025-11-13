@@ -1,4 +1,4 @@
-import { HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TriageLevel, Visit, VisitStatus } from 'src/entities/visits.entity';
@@ -7,6 +7,8 @@ import { PatientsService } from '../patients/patients.service';
 import { User } from 'src/entities/user.entity';
 import { QueueService } from 'src/queues/queues.service';
 import { ClinicLogger } from 'src/common/logger/logger.service';
+import { Doctor } from 'src/entities/doctor.entity';
+import { DoctorService } from 'src/doctors/doctors.service';
 
 @Injectable()
 export class VisitsService {
@@ -15,6 +17,7 @@ export class VisitsService {
     private readonly visitRepo: Repository<Visit>,
     private readonly patientsService: PatientsService,
     private readonly queueService: QueueService,
+    private readonly doctorService: DoctorService,
     private logger: ClinicLogger
   ) {}
 
@@ -22,6 +25,7 @@ export class VisitsService {
   patientId: string,
   dto: CreateVisitDto,
   receptionist: User,
+  doctor?: Doctor
 ): Promise<Visit> {
   try {
     const patient = await this.patientsService.findOne(patientId);
@@ -30,12 +34,22 @@ export class VisitsService {
       throw new NotFoundException('Patient not found');
     }
 
+    if(!doctor) {
+      const availableDoctor = await this.doctorService.findDoctorWithShortestQueue();
+      if(!availableDoctor) {
+        this.logger.error('No available doctor found');
+        throw new BadRequestException('NO doctor available for the visit')
+      }
+      doctor = availableDoctor;
+    }
+
     const visit = this.visitRepo.create({
       patient,
       receptionist,
       triageLevel: dto.triageLevel ?? TriageLevel.NORMAL,
       status: VisitStatus.WAITING,
       scheduledAt: dto.scheduledAt,
+      doctor,
     });
 
     const savedVisit = await this.visitRepo.save(visit);

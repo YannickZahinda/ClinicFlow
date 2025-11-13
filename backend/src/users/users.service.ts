@@ -11,6 +11,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ClinicLogger } from 'src/common/logger/logger.service';
 import { PatientsService } from 'src/patients/patients.service';
+import { DoctorService } from 'src/doctors/doctors.service';
 
 @Injectable()
 export class UsersService {
@@ -18,6 +19,7 @@ export class UsersService {
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
     private readonly patientsService: PatientsService,
+    private readonly doctorService: DoctorService,
     private logger: ClinicLogger,
   ) {}
 
@@ -65,14 +67,23 @@ export class UsersService {
       // ✅ Automatically create related profile depending on role
       switch (saved.role) {
         case UserRole.PATIENT:
-          await this.patientsService.createForUser(saved, createUserDto.patient);
+          await this.patientsService.createForUser(
+            saved,
+            createUserDto.patient,
+          );
           this.logger.log(`Patient profile created for user: ${email}`);
           break;
 
         case UserRole.DOCTOR:
-          this.logger.log(
-            `Doctor role detected: skipping patient profile creation.`,
-          );
+          try {
+            await this.doctorService.createForUser(saved, createUserDto.doctor);
+            this.logger.log(`Doctor profile created for user: ${email}`);
+          } catch (error) {
+            this.logger.error(
+              `Failed to create doctor profile for user: ${email} - ${error.message}`,
+              error.stack,
+            );
+          }
           break;
 
         case UserRole.NURSE:

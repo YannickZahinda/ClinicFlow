@@ -5,12 +5,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from 'src/entities/user.entity';
 import { LoggerModule } from 'src/common/logger/logger.module';
 import { PatientsModule } from 'src/patients/patients.module';
+import { DoctorModule } from 'src/doctors/doctors.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User]),
     LoggerModule,
-    forwardRef(() => PatientsModule)
+    forwardRef(() => PatientsModule),
+    DoctorModule
   ],
   providers: [UsersService],
   controllers: [UsersController],

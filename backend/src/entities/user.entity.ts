@@ -11,6 +11,7 @@ import { Exclude } from 'class-transformer';
 import { v4 as uuidv4 } from 'uuid';
 import { ApiHideProperty, ApiProperty } from '@nestjs/swagger';
 import { Patient } from './patient.entity';
+import { Doctor } from './doctor.entity';
 
 export enum UserRole {
   ADMIN = 'admin',
@@ -82,7 +83,10 @@ export class User {
 
   @OneToOne(() => Patient, (patient) => patient.user, {
     cascade: true,
-    lazy: true,
   })
-  patient: Promise<Patient>;
+  patient: Patient;
+
+  @OneToOne(() => Doctor, (doctor) => doctor.user, {nullable: true})
+  @ApiProperty({ type: () => Doctor, required: false })
+  doctor: Doctor;
 }

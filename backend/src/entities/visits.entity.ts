@@ -1,7 +1,16 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
-import { ApiProperty } from '@nestjs/swagger';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+} from 'typeorm';
+import { ApiHideProperty, ApiProperty } from '@nestjs/swagger';
 import { Patient } from './patient.entity';
 import { User } from './user.entity';
+import { Doctor } from './doctor.entity';
 
 export enum VisitStatus {
   WAITING = 'waiting',
@@ -26,8 +35,12 @@ export class Visit {
   @ManyToOne(() => Patient, { eager: true, nullable: false })
   patient: Patient;
 
-  @ApiProperty({ description: 'Receptionist who registered the visit' })
-  @ManyToOne(() => User, { eager: true, nullable: false })
+  @ApiProperty({
+    type: () => User,
+    description: 'Receptionist who registered the visit',
+  })
+  @ManyToOne(() => User, { eager: false, nullable: false })
+  @ApiHideProperty()
   receptionist: User;
 
   @ApiProperty({ enum: VisitStatus, default: VisitStatus.WAITING })
@@ -41,6 +54,17 @@ export class Visit {
   @ApiProperty({ description: 'Scheduled time of the visit', required: false })
   @Column({ type: 'timestamp', nullable: true })
   scheduledAt?: Date;
+
+  @ApiProperty({
+    type: () => Doctor,
+    description: 'The doctor assigned to this visit',
+    required: false,
+  })
+  @ManyToOne(() => Doctor, (doctor) => doctor.visits, {
+    nullable: false,
+    eager: false,
+  })
+  doctor?: Doctor;
 
   @CreateDateColumn()
   createdAt: Date;
