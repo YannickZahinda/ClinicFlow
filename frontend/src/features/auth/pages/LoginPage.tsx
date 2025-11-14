@@ -23,7 +23,7 @@ export default function LoginPage() {
       const data = await loginUser(form);
       if(!data?.access_token) throw new Error ('Invalid login response');
       localStorage.setItem('access_token', data.access_token);
-      login(data.access_token);
+      await login(data.access_token);
       navigate('/dashboard');
     } catch {
       alert('Invalid credentials');

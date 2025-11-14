@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { fetchMe } from "../features/auth/api/authApi";
+import axiosClient from "../api/axiosClient";
+import { Navigate, replace } from "react-router-dom";
 
 export function useAuth() {
   const [user, setUser] = useState<any>(null);
@@ -49,7 +51,16 @@ export function useAuth() {
 
   const logout = () => {
     localStorage.removeItem("access_token");
+    if (axiosClient.defaults.headers) {
+      delete axiosClient.defaults.headers.common['Authorization'];
+    }
+
+    try {
+      localStorage.setItem('__logout__', Date.now().toString());
+      localStorage.removeItem('__logout__');
+    } catch (e) {}
     setUser(null);
+    window.location.replace("/login");
   };
 
   return { user, login, logout, loading, reloadUser: loadUser };

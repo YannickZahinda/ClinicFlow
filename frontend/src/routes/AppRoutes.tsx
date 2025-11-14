@@ -43,7 +43,7 @@ export default function AppRoutes() {
         <Route
           path="/dashboard"
           element={
-            token && user ? (  // ✅ Check both token AND user
+            token && user ? ( 
               <DashboardLayout>{getDashboard()}</DashboardLayout>
             ) : (
               <Navigate to="/login" replace />

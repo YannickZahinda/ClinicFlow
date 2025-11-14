@@ -35,6 +35,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       console.log("1. Starting registration...");
+      localStorage.removeItem('access_token');
       const payload = {
         firstName: form.firstName,
         lastName: form.lastName,
