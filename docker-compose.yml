@@ -20,13 +20,13 @@ services:
       - '4000:4000'
     networks:
       - clinicflow_net
-  # frontend:
-  #   build: ./frontend
-  #   env_file: ./frontend/.env
-  #   ports:
-  #     - '3000:3000'
-  #   networks:
-  #     - clinicflow_net
+  frontend:
+    build: ./frontend
+    env_file: ./frontend/.env
+    ports:
+      - '3000:80'
+    networks:
+      - clinicflow_net
 volumes:
   db_data:
 
