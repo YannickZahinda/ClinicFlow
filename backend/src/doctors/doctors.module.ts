@@ -1,11 +1,11 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DoctorService } from './doctors.service';
-import { Doctor } from 'src/entities/doctor.entity';
+import { Doctor } from '../entities/doctor.entity';
 import { UsersModule } from '../users/users.module';
 import { DoctorController } from './doctors.controller';
-import { LoggerModule } from 'src/common/logger/logger.module';
-import { QueueModule } from 'src/queues/queues.module';
+import { LoggerModule } from '../common/logger/logger.module';
+import { QueueModule } from '../queues/queues.module';
 
 @Module({
   imports: [

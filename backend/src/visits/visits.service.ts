@@ -1,14 +1,14 @@
 import { BadRequestException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { TriageLevel, Visit, VisitStatus } from 'src/entities/visits.entity';
+import { TriageLevel, Visit, VisitStatus } from '../entities/visits.entity';
 import { CreateVisitDto } from './dto/create-visit.dto';
 import { PatientsService } from '../patients/patients.service';
-import { User } from 'src/entities/user.entity';
-import { QueueService } from 'src/queues/queues.service';
-import { ClinicLogger } from 'src/common/logger/logger.service';
-import { Doctor } from 'src/entities/doctor.entity';
-import { DoctorService } from 'src/doctors/doctors.service';
+import { User } from '../entities/user.entity';
+import { QueueService } from '../queues/queues.service';
+import { ClinicLogger } from '../common/logger/logger.service';
+import { Doctor } from '../entities/doctor.entity';
+import { DoctorService } from '../doctors/doctors.service';
 
 @Injectable()
 export class VisitsService {

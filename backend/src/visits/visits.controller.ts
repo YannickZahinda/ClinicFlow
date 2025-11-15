@@ -9,11 +9,11 @@ import {
 } from '@nestjs/common';
 import { VisitsService } from './visits.service';
 import { CreateVisitDto } from './dto/create-visit.dto';
-import { JwtAuthGuard } from 'src/common/guards/jwt.guard';
+import { JwtAuthGuard } from '../common/guards/jwt.guard';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { Visit } from 'src/entities/visits.entity';
-import { CurrentUser } from 'src/common/decorators/current-user.decorator';
-import { User } from 'src/entities/user.entity';
+import { Visit } from '../entities/visits.entity';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { User } from '../entities/user.entity';
 
 @ApiTags('Visits')
 @Controller('visits')

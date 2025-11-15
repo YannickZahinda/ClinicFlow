@@ -2,10 +2,10 @@ import { forwardRef, Module } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { User } from 'src/entities/user.entity';
-import { LoggerModule } from 'src/common/logger/logger.module';
-import { PatientsModule } from 'src/patients/patients.module';
-import { DoctorModule } from 'src/doctors/doctors.module';
+import { User } from '../entities/user.entity';
+import { LoggerModule } from '../common/logger/logger.module';
+import { PatientsModule } from '../patients/patients.module';
+import { DoctorModule } from '../doctors/doctors.module';
 
 @Module({
   imports: [

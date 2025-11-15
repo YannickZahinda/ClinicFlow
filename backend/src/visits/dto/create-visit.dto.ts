@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsUUID } from 'class-validator';
-import { VisitStatus, TriageLevel } from 'src/entities/visits.entity';
+import { VisitStatus, TriageLevel } from '../../entities/visits.entity';
 
 export class CreateVisitDto {
   @ApiProperty({ description: 'Triage level of the visit', enum: TriageLevel, required: false })

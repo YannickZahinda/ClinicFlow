@@ -1,10 +1,10 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Queue } from 'src/entities/queue.entity';
+import { Queue } from '../entities/queue.entity';
 import { QueueService } from './queues.service';
 import { QueueController } from './queues.controller';
 import { VisitsModule } from '../visits/visits.module';
-import { LoggerModule } from 'src/common/logger/logger.module';
+import { LoggerModule } from '../common/logger/logger.module';
 
 @Module({
   imports: [

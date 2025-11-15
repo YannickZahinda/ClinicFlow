@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:15
+    container_name: clinicflow-db-1
     environment:
       POSTGRES_USER: yannick
       POSTGRES_PASSWORD: Naruto0511
@@ -11,6 +12,13 @@ services:
       - '5432:5432'
     networks:
       - clinicflow_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yannick -d clinic_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   backend:
     build: ./backend
     env_file: ./backend/.env
@@ -20,6 +28,22 @@ services:
       - '4000:4000'
     networks:
       - clinicflow_net
+
+  backend-test:
+    build: ./backend
+    command: sh -c "npx wait-on tcp:db:5432 && npm run test"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=test
+      - DATABASE_URL=postgres://yannick:Naruto0511@db:5432/clinic_test
+      - JWT_SECRET=test-secret
+    networks:
+      - clinicflow_net
+
   frontend:
     build: ./frontend
     env_file: ./frontend/.env
@@ -27,9 +51,10 @@ services:
       - '3000:80'
     networks:
       - clinicflow_net
+
 volumes:
   db_data:
 
-networks: 
-  clinicflow_net: 
+networks:
+  clinicflow_net:
     driver: bridge

@@ -1,9 +1,9 @@
 import { Controller, Get, Post, Param, NotFoundException, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { QueueService } from './queues.service';
-import { Queue } from 'src/entities/queue.entity';
+import { Queue } from '../entities/queue.entity';
 import { VisitsService } from '../visits/visits.service';
-import { JwtAuthGuard } from 'src/common/guards/jwt.guard';
+import { JwtAuthGuard } from '../common/guards/jwt.guard';
 
 @ApiTags('Queue')
 @Controller('queue')

@@ -5,9 +5,9 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindOperator, In } from 'typeorm';
-import { Queue } from 'src/entities/queue.entity';
-import { Visit } from 'src/entities/visits.entity';
-import { ClinicLogger } from 'src/common/logger/logger.service';
+import { Queue } from '../entities/queue.entity';
+import { Visit } from '../entities/visits.entity';
+import { ClinicLogger } from '../common/logger/logger.service';
 
 @Injectable()
 export class QueueService {
