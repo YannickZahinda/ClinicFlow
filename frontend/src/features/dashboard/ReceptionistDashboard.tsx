@@ -1,10 +1,10 @@
-import { useAuth } from "../../hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
 import { LogOut } from "lucide-react";
+import { logout, getCurrentUser } from "../../api/auth";
 
 export default function ReceptionistDashboard() {
-  const { user, logout } = useAuth();
+  const user= getCurrentUser();
 
   return (
     <div className="p-8 space-y-6">

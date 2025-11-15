@@ -1,12 +1,14 @@
 import AppRoutes from "./routes/AppRoutes";
-import { useAuth } from "./hooks/useAuth";
+import { AuthProvider } from "./context/AuthContext";
 
 function App() {
-  const { loading } = useAuth();
+  
 
-  if (loading) return <div className="text-center mt-10">Loading...</div>;
-
-  return <AppRoutes />;
+  return (
+    <AuthProvider>
+      <AppRoutes />
+    </AuthProvider>
+  );
 }
 
 export default App;
