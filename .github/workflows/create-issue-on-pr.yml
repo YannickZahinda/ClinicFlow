@@ -1,0 +1,36 @@
+name: Create Issue from PR
+
+on:
+  pull_request:
+    types: [opened]
+
+jobs:
+  create-issue:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Create Issue from PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const title = pr.title.replace(/^feat:\s*/, '');
+            const body = `**Pull Request:** #${pr.number}\n\n${pr.body || 'No description provided.'}`;
+            
+            const { data: issue } = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: title,
+              body: body,
+              labels: ['from-pr']
+            });
+
+            // Add comment to PR: "Closes #X"
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              body: `Closes #${issue.number}`
+            });

@@ -1,15 +1,19 @@
-import { useAuth } from '../../hooks/useAuth';
+import { logout, getCurrentUser } from '../../api/auth';
 import { Button } from '../ui/button';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, logout } = useAuth();
+  const user = getCurrentUser();
+
+  const displayName = user
+    ? `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.email
+    : 'Guest';
 
   return (
     <div className="min-h-screen flex flex-col">
       <header className="bg-blue-600 text-white flex justify-between items-center p-4">
         <h1 className="text-lg font-bold">Smart Health System</h1>
         <div className="flex items-center gap-4">
-          <span>{user?.fullName}</span>
+          <span>{displayName}</span>
           <Button variant="secondary" onClick={logout}>
             Logout
           </Button>

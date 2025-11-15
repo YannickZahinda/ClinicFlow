@@ -1,56 +1,73 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import DashboardLayout from "../components/layout/DashboardLayout";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import LoginPage from "../features/auth/pages/LoginPage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
+import DashboardLayout from "../components/layout/DashboardLayout";
 import AdminDashboard from "../features/dashboard/AdminDashboard";
 import DoctorDashboard from "../features/dashboard/DoctorDashboard";
 import ReceptionistDashboard from "../features/dashboard/ReceptionistDashboard";
 import PatientDashboard from "../features/dashboard/PatientDashboard";
-import { useAuth } from "../hooks/useAuth";
 
 export default function AppRoutes() {
-  const { user, loading } = useAuth();
-  const token = localStorage.getItem("access_token");
-
-  console.log('getDashboard - user object:', user);
-  console.log('getDashboard - user.role:', user?.role);
-  console.log('getDashboard - user.data?.role:', user?.data?.role);
+  const { user, isLoading } = useAuth();
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="text-xl">Loading...</div>
+      </div>
+    );
+  }
 
   const getDashboard = () => {
-    switch (user?.role) {
-      case 'admin':
+    if (!user) {
+      console.log("❌ [APP_ROUTES] No user, redirecting to login");
+      return <Navigate to="/login" replace />;
+    }
+
+    console.log("✅ [APP_ROUTES] User role:", user.role);
+
+    switch (user.role) {
+      case "admin":
         return <AdminDashboard />;
-      case 'doctor':
+      case "doctor":
         return <DoctorDashboard />;
-      case 'receptionist':
+      case "receptionist":
         return <ReceptionistDashboard />;
-      case 'patient':
+      case "patient":
         return <PatientDashboard />;
       default:
+        console.log("❌ [APP_ROUTES] Unknown role");
         return <Navigate to="/login" replace />;
     }
   };
 
-  if (loading) {
-    return <div>Loading...</div>;
-  }
-
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/login"
+          element={user ? <Navigate to="/dashboard" replace /> : <LoginPage />}
+        />
+        <Route
+          path="/register"
+          element={
+            user ? <Navigate to="/dashboard" replace /> : <RegisterPage />
+          }
+        />
         <Route
           path="/dashboard"
           element={
-            token && user ? (  // ✅ Check both token AND user
+            user ? (
               <DashboardLayout>{getDashboard()}</DashboardLayout>
             ) : (
               <Navigate to="/login" replace />
             )
           }
         />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route
+          path="*"
+          element={<Navigate to={user ? "/dashboard" : "/login"} replace />}
+        />
       </Routes>
     </BrowserRouter>
   );

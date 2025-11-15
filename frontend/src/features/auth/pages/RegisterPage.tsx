@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { registerUser } from "../api/authApi";
-import { useAuth } from "../../../hooks/useAuth";
+import { fetchMe, register } from "../../../api/auth";
 import {
   Card,
   CardContent,
@@ -10,10 +9,11 @@ import {
 } from "../../../components/ui/card";
 import { Input } from "../../../components/ui/input";
 import { Button } from "../../../components/ui/button";
+import { useAuth } from "../../../context/AuthContext";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { setUser } = useAuth();
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -22,7 +22,21 @@ export default function RegisterPage() {
     password: "",
     role: "patient",
   });
+  const [patientDetails, setPatientDetails] = useState({
+    nationalId: "",
+    gender: "",
+    address: "",
+    emergencyContact: "",
+    dateOfBirth: "",
+  });
+  const [doctorDetails, setDoctorDetails] = useState({
+    specialty: "",
+    yearsOfExperience: "",
+    phoneNumber: "",
+    address: "",
+  });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   function onChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -30,43 +44,134 @@ export default function RegisterPage() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   }
 
+  function onPatientChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) {
+    setPatientDetails((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  }
+
+  function onDoctorChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) {
+    setDoctorDetails((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
     setLoading(true);
+
+    console.log("📝 [REGISTER] Starting registration");
+
     try {
-      console.log("1. Starting registration...");
-      const payload = {
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        phone: form.phone,
-        password: form.password,
-        role: form.role,
-      };
-      const response = await registerUser(payload);
-      console.log("2. Registration response:", response);
+      let payload: any = { ...form };
 
-      const tokenData = response.data || response;
-      const token = tokenData.access_token;
-      console.log("3. Token:", token);
-      if (!token) throw new Error("No token returned");
+      if (form.role === "patient") {
+        payload.patient = { ...patientDetails };
+      } else if (form.role === "doctor") {
+        payload.doctor = {
+          ...doctorDetails,
+          yearsOfExperience: parseInt(doctorDetails.yearsOfExperience) || 0,
+        };
+      }
 
-      localStorage.setItem("access_token", token);
-      console.log("4. Token saved to localStorage");
+      await register(payload);
 
-      console.log("5. Calling login...");
-      await login(token);
-      console.log("6. Login completed, user should be set");
+      const userData = await fetchMe();
+      
+      setUser(userData);
+     
 
-      navigate("/dashboard");
-    } catch (err: unknown) {
-      console.error("Register error", err);
-      const message = err instanceof Error ? err.message : String(err);
-      alert("Registration failed: " + (message || "unknown"));
+      navigate("/dashboard", { replace: true });
+    } catch (err: any) {
+      console.error("❌ [REGISTER] Registration failed:", err);
+      setError(err.message || "Registration failed. Please try again.");
     } finally {
       setLoading(false);
     }
   }
+
+  const renderPatientFields = () => (
+    <div className="space-y-4 border-t pt-4">
+      <h3 className="font-medium text-gray-700">Patient Information</h3>
+      <Input
+        name="nationalId"
+        placeholder="National ID"
+        value={patientDetails.nationalId}
+        onChange={onPatientChange}
+        required
+      />
+      <select
+        name="gender"
+        value={patientDetails.gender}
+        onChange={onPatientChange}
+        className="w-full border p-2 rounded-md"
+        required
+      >
+        <option value="">Select Gender</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+        <option value="other">Other</option>
+      </select>
+      <Input
+        name="address"
+        placeholder="Address"
+        value={patientDetails.address}
+        onChange={onPatientChange}
+        required
+      />
+      <Input
+        name="emergencyContact"
+        placeholder="Emergency Contact"
+        value={patientDetails.emergencyContact}
+        onChange={onPatientChange}
+        required
+      />
+      <Input
+        name="dateOfBirth"
+        type="date"
+        placeholder="Date of Birth"
+        value={patientDetails.dateOfBirth}
+        onChange={onPatientChange}
+        required
+      />
+    </div>
+  );
+
+  const renderDoctorFields = () => (
+    <div className="space-y-4 border-t pt-4">
+      <h3 className="font-medium text-gray-700">Doctor Information</h3>
+      <Input
+        name="specialty"
+        placeholder="Specialty"
+        value={doctorDetails.specialty}
+        onChange={onDoctorChange}
+        required
+      />
+      <Input
+        name="yearsOfExperience"
+        type="number"
+        placeholder="Years of Experience"
+        value={doctorDetails.yearsOfExperience}
+        onChange={onDoctorChange}
+        required
+      />
+      <Input
+        name="phoneNumber"
+        placeholder="Phone Number"
+        value={doctorDetails.phoneNumber}
+        onChange={onDoctorChange}
+        required
+      />
+      <Input
+        name="address"
+        placeholder="Address"
+        value={doctorDetails.address}
+        onChange={onDoctorChange}
+        required
+      />
+    </div>
+  );
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100">
@@ -97,7 +202,7 @@ export default function RegisterPage() {
             />
             <Input
               name="phone"
-              placeholder="phone number"
+              placeholder="Phone Number"
               onChange={onChange}
               required
             />
@@ -119,6 +224,13 @@ export default function RegisterPage() {
               <option value="admin">Admin</option>
               <option value="receptionist">Receptionist</option>
             </select>
+
+            {form.role === "patient" && renderPatientFields()}
+            {form.role === "doctor" && renderDoctorFields()}
+
+            {error && (
+              <div className="text-red-500 text-sm text-center">{error}</div>
+            )}
           </CardContent>
           <CardFooter className="flex flex-col space-y-3">
             <Button type="submit" className="w-full" disabled={loading}>
