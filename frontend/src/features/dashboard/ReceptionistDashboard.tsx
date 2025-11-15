@@ -11,7 +11,6 @@ import {
   UserPlus, 
   Users, 
   Calendar, 
-  ClipboardList,
   Activity,
   Clock,
   Eye,
@@ -20,7 +19,10 @@ import {
   SkipForward,
   CheckCircle2,
   AlertTriangle,
-  Clock4
+  Clock4,
+  Phone,
+  CalendarDays,
+  Stethoscope,
 } from "lucide-react";
 import { patientsApi, visitsApi, doctorsApi, queueApi } from "../../api";
 import type { Patient, Visit, Doctor } from "../../api";
@@ -50,9 +52,20 @@ export default function ReceptionistDashboard() {
     scheduledAt: ""
   });
 
+  // Color scheme
+  // const colors = {
+  //   primary: "#3B82F6",    // Blue
+  //   secondary: "#8B5CF6",  // Purple
+  //   success: "#10B981",    // Emerald
+  //   warning: "#F59E0B",    // Amber
+  //   danger: "#EF4444",     // Red
+  //   info: "#06B6D4"        // Cyan
+  // };
+
   // Load visits when component mounts
   useEffect(() => {
     loadVisits();
+    loadPatients();
   }, []);
 
   useEffect(() => {
@@ -73,6 +86,7 @@ export default function ReceptionistDashboard() {
       setVisitsLoading(true);
       const data = await visitsApi.getAll();
       setVisits(data);
+      console.log("✅ [RECEPTIONIST] Visits loaded:", data);
     } catch (error: any) {
       console.error("❌ [RECEPTIONIST] Failed to load visits:", error);
       toast({
@@ -89,6 +103,7 @@ export default function ReceptionistDashboard() {
     try {
       const data = await patientsApi.getAll();
       setPatients(data);
+      console.log("✅ [RECEPTIONIST] Patients loaded:", data);
     } catch (error: any) {
       console.error("❌ [RECEPTIONIST] Failed to load patients:", error);
       toast({
@@ -264,54 +279,54 @@ export default function ReceptionistDashboard() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'waiting': return 'bg-yellow-100 text-yellow-800';
-      case 'in_consultation': return 'bg-blue-100 text-blue-800';
-      case 'completed': return 'bg-green-100 text-green-800';
-      case 'missed': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'waiting': return 'bg-amber-50 text-amber-800 border-amber-200';
+      case 'in_consultation': return 'bg-blue-50 text-blue-800 border-blue-200';
+      case 'completed': return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      case 'missed': return 'bg-red-50 text-red-800 border-red-200';
+      default: return 'bg-gray-50 text-gray-800 border-gray-200';
     }
   };
 
   const getTriageColor = (triage: string) => {
     switch (triage) {
-      case 'critical': return 'bg-red-100 text-red-800 border-red-300';
-      case 'urgent': return 'bg-orange-100 text-orange-800 border-orange-300';
-      case 'normal': return 'bg-green-100 text-green-800 border-green-300';
-      default: return 'bg-gray-100 text-gray-800 border-gray-300';
+      case 'critical': return 'bg-red-50 text-red-800 border-red-200';
+      case 'urgent': return 'bg-orange-50 text-orange-800 border-orange-200';
+      case 'normal': return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      default: return 'bg-gray-50 text-gray-800 border-gray-200';
     }
   };
 
   const getTriageIcon = (triage: string) => {
     switch (triage) {
-      case 'critical': return <AlertTriangle className="w-4 h-4" />;
-      case 'urgent': return <Clock4 className="w-4 h-4" />;
-      case 'normal': return <CheckCircle2 className="w-4 h-4" />;
-      default: return <Clock4 className="w-4 h-4" />;
+      case 'critical': return <AlertTriangle className="w-3 h-3" />;
+      case 'urgent': return <Clock4 className="w-3 h-3" />;
+      case 'normal': return <CheckCircle2 className="w-3 h-3" />;
+      default: return <Clock4 className="w-3 h-3" />;
     }
   };
 
   const getPositionColor = (position: number) => {
-    if (position === 1) return 'bg-green-500 text-white';
+    if (position === 1) return 'bg-emerald-500 text-white';
     if (position <= 3) return 'bg-blue-500 text-white';
-    if (position <= 5) return 'bg-yellow-500 text-white';
+    if (position <= 5) return 'bg-amber-500 text-white';
     return 'bg-gray-500 text-white';
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50/30">
       {/* Header - Sticky */}
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
-        <div className="container mx-auto px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-lg border-b border-slate-200">
+        <div className="px-4 py-4">
+          <div className="flex flex-col gap-3">
             <div 
               className="cursor-pointer hover:opacity-80 transition-opacity"
               onClick={() => navigate('/dashboard')}
             >
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">
+              <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
                 Receptionist Dashboard
               </h1>
-              <p className="text-sm sm:text-base text-muted-foreground mt-1">
-                Manage patients, visits, doctors, and system operations
+              <p className="text-sm text-slate-600 mt-1">
+                Manage patients, visits, and queue operations
               </p>
             </div>
           </div>
@@ -319,60 +334,60 @@ export default function ReceptionistDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className="container mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-6">
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <Card className="border-l-4 border-l-primary">
-            <CardContent className="p-4 sm:p-6">
+      <div className="p-4 space-y-6">
+        {/* Stats Grid - Mobile Optimized */}
+        <div className="grid grid-cols-2 gap-3">
+          <Card className="bg-white border-0 shadow-sm rounded-2xl">
+            <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                <div className="p-2 bg-blue-50 rounded-xl">
+                  <Users className="w-5 h-5 text-blue-600" />
                 </div>
                 <div>
-                  <p className="text-xs sm:text-sm text-muted-foreground">Total Patients</p>
-                  <p className="text-xl sm:text-2xl font-bold text-foreground">{patients.length}</p>
+                  <p className="text-xs text-slate-600 font-medium">Total Patients</p>
+                  <p className="text-xl font-bold text-slate-800">{patients.length}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-secondary">
-            <CardContent className="p-4 sm:p-6">
+          <Card className="bg-white border-0 shadow-sm rounded-2xl">
+            <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-secondary/10 rounded-lg">
-                  <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-secondary" />
+                <div className="p-2 bg-purple-50 rounded-xl">
+                  <CalendarDays className="w-5 h-5 text-purple-600" />
                 </div>
                 <div>
-                  <p className="text-xs sm:text-sm text-muted-foreground">Today's Visits</p>
-                  <p className="text-xl sm:text-2xl font-bold text-foreground">{todaysVisits.length}</p>
+                  <p className="text-xs text-slate-600 font-medium">Today's Visits</p>
+                  <p className="text-xl font-bold text-slate-800">{todaysVisits.length}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-warning">
-            <CardContent className="p-4 sm:p-6">
+          <Card className="bg-white border-0 shadow-sm rounded-2xl">
+            <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-warning/10 rounded-lg">
-                  <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-warning" />
+                <div className="p-2 bg-amber-50 rounded-xl">
+                  <Clock className="w-5 h-5 text-amber-600" />
                 </div>
                 <div>
-                  <p className="text-xs sm:text-sm text-muted-foreground">Waiting</p>
-                  <p className="text-xl sm:text-2xl font-bold text-foreground">{waitingVisits.length}</p>
+                  <p className="text-xs text-slate-600 font-medium">Waiting</p>
+                  <p className="text-xl font-bold text-slate-800">{waitingVisits.length}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-success">
-            <CardContent className="p-4 sm:p-6">
+          <Card className="bg-white border-0 shadow-sm rounded-2xl">
+            <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-success/10 rounded-lg">
-                  <Activity className="w-5 h-5 sm:w-6 sm:h-6 text-success" />
+                <div className="p-2 bg-emerald-50 rounded-xl">
+                  <Activity className="w-5 h-5 text-emerald-600" />
                 </div>
                 <div>
-                  <p className="text-xs sm:text-sm text-muted-foreground">Completed</p>
-                  <p className="text-xl sm:text-2xl font-bold text-foreground">{completedVisits.length}</p>
+                  <p className="text-xs text-slate-600 font-medium">Completed</p>
+                  <p className="text-xl font-bold text-slate-800">{completedVisits.length}</p>
                 </div>
               </div>
             </CardContent>
@@ -380,33 +395,36 @@ export default function ReceptionistDashboard() {
         </div>
 
         {/* Quick Actions */}
-        <Card>
-          <CardHeader className="border-b">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <CardTitle className="text-lg sm:text-xl">Quick Actions</CardTitle>
-              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+        <Card className="bg-white border-0 shadow-sm rounded-2xl">
+          <CardHeader className="pb-4 border-b border-slate-100">
+            <div className="flex flex-col gap-3">
+              <CardTitle className="text-lg font-semibold text-slate-800">Quick Actions</CardTitle>
+              <div className="flex flex-col gap-2">
                 <Dialog open={isVisitDialogOpen} onOpenChange={setIsVisitDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button size="sm" className="w-full sm:w-auto">
+                    <Button 
+                      size="sm" 
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white border-0 shadow-sm"
+                    >
                       <UserPlus className="w-4 h-4 mr-2" />
                       Add Visit
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-[500px]">
+                  <DialogContent className="sm:max-w-[500px] rounded-2xl">
                     <DialogHeader>
-                      <DialogTitle>Create New Visit</DialogTitle>
-                      <DialogDescription>
+                      <DialogTitle className="text-slate-800">Create New Visit</DialogTitle>
+                      <DialogDescription className="text-slate-600">
                         Select a patient, doctor and schedule a visit with triage level
                       </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleVisitSubmit} className="space-y-4 mt-4">
                       <div className="space-y-2">
-                        <Label htmlFor="patient">Patient *</Label>
+                        <Label htmlFor="patient" className="text-slate-700 font-medium">Patient *</Label>
                         <Select 
                           value={visitFormData.patientId} 
                           onValueChange={(value: string) => setVisitFormData({ ...visitFormData, patientId: value })}
                         >
-                          <SelectTrigger id="patient">
+                          <SelectTrigger id="patient" className="rounded-lg border-slate-300">
                             <SelectValue placeholder="Select a patient" />
                           </SelectTrigger>
                           <SelectContent>
@@ -424,12 +442,12 @@ export default function ReceptionistDashboard() {
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="doctor">Doctor *</Label>
+                        <Label htmlFor="doctor" className="text-slate-700 font-medium">Doctor *</Label>
                         <Select 
                           value={visitFormData.doctorId} 
                           onValueChange={(value: string) => setVisitFormData({ ...visitFormData, doctorId: value })}
                         >
-                          <SelectTrigger id="doctor">
+                          <SelectTrigger id="doctor" className="rounded-lg border-slate-300">
                             <SelectValue placeholder="Select a doctor" />
                           </SelectTrigger>
                           <SelectContent>
@@ -447,12 +465,12 @@ export default function ReceptionistDashboard() {
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="triage">Triage Level</Label>
+                        <Label htmlFor="triage" className="text-slate-700 font-medium">Triage Level</Label>
                         <Select 
                           value={visitFormData.triageLevel} 
                           onValueChange={(value: string) => setVisitFormData({ ...visitFormData, triageLevel: value })}
                         >
-                          <SelectTrigger id="triage">
+                          <SelectTrigger id="triage" className="rounded-lg border-slate-300">
                             <SelectValue placeholder="Select triage level" />
                           </SelectTrigger>
                           <SelectContent>
@@ -464,17 +482,21 @@ export default function ReceptionistDashboard() {
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="scheduledAt">Scheduled Date & Time *</Label>
+                        <Label htmlFor="scheduledAt" className="text-slate-700 font-medium">Scheduled Date & Time *</Label>
                         <Input
                           id="scheduledAt"
                           type="datetime-local"
                           value={visitFormData.scheduledAt}
                           onChange={(e) => setVisitFormData({ ...visitFormData, scheduledAt: e.target.value })}
+                          className="rounded-lg border-slate-300"
                           required
                         />
                       </div>
 
-                      <Button type="submit" className="w-full">
+                      <Button 
+                        type="submit" 
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2.5"
+                      >
                         Create Visit
                       </Button>
                     </form>
@@ -483,67 +505,72 @@ export default function ReceptionistDashboard() {
 
                 <Dialog open={isVisitsDialogOpen} onOpenChange={setIsVisitsDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" className="w-full sm:w-auto">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="w-full border-slate-300 text-slate-700 hover:bg-slate-50"
+                    >
                       <Calendar className="w-4 h-4 mr-2" />
                       View All Visits
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-[900px] max-h-[80vh] overflow-y-auto">
+                  <DialogContent className="sm:max-w-[900px] max-h-[80vh] overflow-y-auto rounded-2xl">
                     <DialogHeader>
-                      <DialogTitle>All Visits</DialogTitle>
-                      <DialogDescription>
+                      <DialogTitle className="text-slate-800">All Visits</DialogTitle>
+                      <DialogDescription className="text-slate-600">
                         View and manage all patient visits
                       </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4">
                       {visitsLoading ? (
                         <div className="text-center py-8">
-                          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                          <p className="text-muted-foreground mt-2">Loading visits...</p>
+                          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                          <p className="text-slate-600 mt-2">Loading visits...</p>
                         </div>
                       ) : visits.length === 0 ? (
                         <div className="text-center py-8">
-                          <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                          <p className="text-muted-foreground">No visits found</p>
+                          <Calendar className="w-12 h-12 text-slate-400 mx-auto mb-4" />
+                          <p className="text-slate-600">No visits found</p>
                         </div>
                       ) : (
                         <div className="space-y-3">
                           {visits.map((visit) => (
-                            <Card key={visit.id} className="p-4">
+                            <Card key={visit.id} className="p-4 border-slate-200 rounded-xl">
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                  <h4 className="font-semibold text-lg mb-2">Patient Information</h4>
-                                  <p className="text-sm">
+                                  <h4 className="font-semibold text-slate-800 mb-2">Patient Information</h4>
+                                  <p className="text-sm text-slate-600">
                                     <strong>Name:</strong> {visit.patient?.user?.firstName} {visit.patient?.user?.lastName}
                                   </p>
-                                  <p className="text-sm">
+                                  <p className="text-sm text-slate-600">
                                     <strong>National ID:</strong> {visit.patient?.nationalId}
                                   </p>
-                                  <p className="text-sm">
+                                  <p className="text-sm text-slate-600">
                                     <strong>Gender:</strong> {visit.patient?.gender}
                                   </p>
                                 </div>
                                 <div>
-                                  <h4 className="font-semibold text-lg mb-2">Visit Details</h4>
-                                  <p className="text-sm">
+                                  <h4 className="font-semibold text-slate-800 mb-2">Visit Details</h4>
+                                  <p className="text-sm text-slate-600">
                                     <strong>Doctor:</strong> Dr. {visit.doctor?.user?.firstName} {visit.doctor?.user?.lastName}
                                   </p>
-                                  <p className="text-sm">
+                                  <p className="text-sm text-slate-600">
                                     <strong>Specialty:</strong> {visit.doctor?.specialty}
                                   </p>
-                                  <p className="text-sm">
-                                    <strong>Status:</strong> 
-                                    <span className={`ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(visit.status)}`}>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <strong className="text-sm text-slate-600">Status:</strong>
+                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(visit.status)}`}>
                                       {visit.status.replace('_', ' ')}
                                     </span>
-                                  </p>
-                                  <p className="text-sm">
-                                    <strong>Triage:</strong> 
-                                    <span className={`ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTriageColor(visit.triageLevel)}`}>
-                                      {visit.triageLevel}
+                                  </div>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <strong className="text-sm text-slate-600">Triage:</strong>
+                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getTriageColor(visit.triageLevel)}`}>
+                                      {getTriageIcon(visit.triageLevel)}
+                                      <span className="ml-1">{visit.triageLevel}</span>
                                     </span>
-                                  </p>
-                                  <p className="text-sm">
+                                  </div>
+                                  <p className="text-sm text-slate-600 mt-1">
                                     <strong>Scheduled:</strong> {visit.scheduledAt ? formatDate(visit.scheduledAt) : 'Not scheduled'}
                                   </p>
                                 </div>
@@ -558,45 +585,57 @@ export default function ReceptionistDashboard() {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="p-4 sm:p-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <CardContent className="p-4">
+            <div className="grid grid-cols-1 gap-4">
               <Card 
-                className="p-4 cursor-pointer hover:shadow-md transition-shadow border-l-4 border-l-primary"
+                className="p-4 cursor-pointer hover:shadow-md transition-all duration-200 bg-gradient-to-r from-blue-50 to-blue-100/50 border-0 rounded-xl"
                 onClick={() => navigate('/manage-patients')}
               >
-                <div className="flex items-center gap-3 mb-2">
-                  <Users className="w-5 h-5 text-primary" />
-                  <CardTitle className="text-base sm:text-lg">Manage Patients</CardTitle>
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-blue-100 rounded-lg">
+                    <Users className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-semibold text-slate-800">Manage Patients</CardTitle>
+                    <p className="text-xs text-slate-600 mt-1">
+                      Register, view and update patient information
+                    </p>
+                  </div>
                 </div>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  Register, view and update patient information.
-                </p>
               </Card>
 
               <Card 
-                className="p-4 cursor-pointer hover:shadow-md transition-shadow border-l-4 border-l-secondary"
+                className="p-4 cursor-pointer hover:shadow-md transition-all duration-200 bg-gradient-to-r from-purple-50 to-purple-100/50 border-0 rounded-xl"
                 onClick={() => setIsVisitsDialogOpen(true)}
               >
-                <div className="flex items-center gap-3 mb-2">
-                  <ClipboardList className="w-5 h-5 text-secondary" />
-                  <CardTitle className="text-base sm:text-lg">Doctors & Visits</CardTitle>
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-purple-100 rounded-lg">
+                    <Stethoscope className="w-5 h-5 text-purple-600" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-semibold text-slate-800">Doctors & Visits</CardTitle>
+                    <p className="text-xs text-slate-600 mt-1">
+                      Check schedules, appointments and doctor details
+                    </p>
+                  </div>
                 </div>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  Check schedules, appointments and doctor details.
-                </p>
               </Card>
 
               <Card 
-                className="p-4 cursor-pointer hover:shadow-md transition-shadow border-l-4 border-l-purple-500"
+                className="p-4 cursor-pointer hover:shadow-md transition-all duration-200 bg-gradient-to-r from-amber-50 to-amber-100/50 border-0 rounded-xl"
                 onClick={() => setIsQueueDialogOpen(true)}
               >
-                <div className="flex items-center gap-3 mb-2">
-                  <ListOrdered className="w-5 h-5 text-purple-500" />
-                  <CardTitle className="text-base sm:text-lg">Patient Queue</CardTitle>
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-amber-100 rounded-lg">
+                    <ListOrdered className="w-5 h-5 text-amber-600" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-semibold text-slate-800">Patient Queue</CardTitle>
+                    <p className="text-xs text-slate-600 mt-1">
+                      Manage patient queue and consultation flow
+                    </p>
+                  </div>
                 </div>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  Manage patient queue and consultation flow.
-                </p>
               </Card>
             </div>
           </CardContent>
@@ -604,23 +643,23 @@ export default function ReceptionistDashboard() {
 
         {/* Queue Dialog */}
         <Dialog open={isQueueDialogOpen} onOpenChange={setIsQueueDialogOpen}>
-          <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
+          <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto rounded-2xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <ListOrdered className="w-5 h-5 text-purple-500" />
+              <DialogTitle className="flex items-center gap-2 text-slate-800">
+                <ListOrdered className="w-5 h-5 text-amber-600" />
                 Patient Queue Management
               </DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-slate-600">
                 Manage the consultation queue and patient flow
               </DialogDescription>
             </DialogHeader>
             
             {/* Queue Actions */}
-            <div className="flex gap-2 mb-4">
+            <div className="flex flex-col sm:flex-row gap-2 mb-4">
               <Button 
                 onClick={handleCallNext}
                 disabled={queueActionLoading === 'call-next' || queue.length === 0}
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white flex-1"
               >
                 <Play className="w-4 h-4" />
                 {queueActionLoading === 'call-next' ? 'Calling...' : 'Call Next Patient'}
@@ -629,7 +668,7 @@ export default function ReceptionistDashboard() {
                 variant="outline" 
                 onClick={loadQueue}
                 disabled={queueLoading}
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 border-slate-300 text-slate-700 flex-1"
               >
                 <Eye className="w-4 h-4" />
                 {queueLoading ? 'Refreshing...' : 'Refresh'}
@@ -640,68 +679,81 @@ export default function ReceptionistDashboard() {
             <div className="space-y-3">
               {queueLoading ? (
                 <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                  <p className="text-muted-foreground mt-2">Loading queue...</p>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                  <p className="text-slate-600 mt-2">Loading queue...</p>
                 </div>
               ) : queue.length === 0 ? (
                 <div className="text-center py-8">
-                  <ListOrdered className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">No patients in queue</p>
-                  <p className="text-sm text-muted-foreground mt-1">
+                  <ListOrdered className="w-16 h-16 text-slate-400 mx-auto mb-4" />
+                  <p className="text-slate-600">No patients in queue</p>
+                  <p className="text-sm text-slate-500 mt-1">
                     Patients will appear here when visits are created
                   </p>
                 </div>
               ) : (
                 queue.map((item) => (
-                  <Card key={item.id} className="p-4 border-l-4" style={{ borderLeftColor: 
-                    item.triageLevel === 'critical' ? '#ef4444' : 
-                    item.triageLevel === 'urgent' ? '#f97316' : 
-                    '#22c55e'
+                  <Card key={item.id} className="p-4 border-0 shadow-sm rounded-xl border-l-4" style={{ borderLeftColor: 
+                    item.triageLevel === 'critical' ? '#EF4444' : 
+                    item.triageLevel === 'urgent' ? '#F97316' : 
+                    '#10B981'
                   }}>
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-4 flex-1">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      <div className="flex items-start gap-3 flex-1">
                         {/* Position Badge */}
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg ${getPositionColor(item.position)}`}>
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ${getPositionColor(item.position)}`}>
                           #{item.position}
                         </div>
 
                         {/* Patient Info */}
                         <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <h4 className="font-semibold text-lg">
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
+                            <h4 className="font-semibold text-slate-800 text-base">
                               {item.visit.patient.user.firstName} {item.visit.patient.user.lastName}
                             </h4>
-                            <Badge variant="outline" className={getTriageColor(item.triageLevel)}>
+                            <Badge variant="outline" className={`border ${getTriageColor(item.triageLevel)}`}>
                               <div className="flex items-center gap-1">
                                 {getTriageIcon(item.triageLevel)}
-                                {item.triageLevel.toUpperCase()}
+                                <span className="text-xs">{item.triageLevel.toUpperCase()}</span>
                               </div>
                             </Badge>
                           </div>
                           
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-                            <div>
-                              <p><strong>National ID:</strong> {item.visit.patient.nationalId}</p>
-                              <p><strong>Gender:</strong> {item.visit.patient.gender}</p>
-                              <p><strong>Phone:</strong> {item.visit.patient.user.phone}</p>
+                          <div className="grid grid-cols-1 gap-2 text-sm">
+                            <div className="space-y-1">
+                              <p className="text-slate-600">
+                                <strong>National ID:</strong> {item.visit.patient.nationalId}
+                              </p>
+                              <p className="text-slate-600">
+                                <strong>Gender:</strong> {item.visit.patient.gender}
+                              </p>
+                              <div className="flex items-center gap-1 text-slate-600">
+                                <Phone className="w-3 h-3" />
+                                <span>{item.visit.patient.user.phone}</span>
+                              </div>
                             </div>
-                            <div>
-                              <p><strong>Estimated Wait:</strong> {formatTime(item.estimatedWaitingTime)}</p>
-                              <p><strong>Scheduled:</strong> {item.visit.scheduledAt ? formatTime(item.visit.scheduledAt) : 'Not scheduled'}</p>
-                              <p><strong>Emergency Contact:</strong> {item.visit.patient.emergencyContact}</p>
+                            <div className="space-y-1">
+                              <p className="text-slate-600">
+                                <strong>Wait Time:</strong> {formatTime(item.estimatedWaitingTime)}
+                              </p>
+                              <p className="text-slate-600">
+                                <strong>Scheduled:</strong> {item.visit.scheduledAt ? formatTime(item.visit.scheduledAt) : 'Not scheduled'}
+                              </p>
+                              <p className="text-slate-600">
+                                <strong>Emergency:</strong> {item.visit.patient.emergencyContact}
+                              </p>
                             </div>
                           </div>
                         </div>
                       </div>
 
                       {/* Actions */}
-                      <div className="flex flex-col gap-2 ml-4">
+                      <div className="flex flex-row sm:flex-col gap-2 justify-end">
                         <Button
                           size="sm"
                           variant="outline"
                           onClick={() => handleCompletePatient(item.id)}
                           disabled={queueActionLoading === item.id}
-                          className="flex items-center gap-1"
+                          className="flex items-center gap-1 border-emerald-200 text-emerald-700 hover:bg-emerald-50 flex-1"
                         >
                           <CheckCircle2 className="w-3 h-3" />
                           Complete
@@ -711,7 +763,7 @@ export default function ReceptionistDashboard() {
                           variant="outline"
                           onClick={() => handleSkipPatient(item.id)}
                           disabled={queueActionLoading === item.id}
-                          className="flex items-center gap-1"
+                          className="flex items-center gap-1 border-amber-200 text-amber-700 hover:bg-amber-50 flex-1"
                         >
                           <SkipForward className="w-3 h-3" />
                           Skip
@@ -726,35 +778,35 @@ export default function ReceptionistDashboard() {
         </Dialog>
 
         {/* Recent Visits Table */}
-        <Card>
-          <CardHeader className="border-b">
+        <Card className="bg-white border-0 shadow-sm rounded-2xl">
+          <CardHeader className="pb-4 border-b border-slate-100">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <CardTitle className="text-lg sm:text-xl">Recent Visits</CardTitle>
+              <CardTitle className="text-lg font-semibold text-slate-800">Recent Visits</CardTitle>
               <Button 
                 variant="outline" 
                 size="sm" 
                 onClick={loadVisits}
                 disabled={visitsLoading}
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto border-slate-300 text-slate-700 hover:bg-slate-50"
               >
                 <Eye className="w-4 h-4 mr-2" />
                 {visitsLoading ? "Loading..." : "Refresh"}
               </Button>
             </div>
           </CardHeader>
-          <CardContent className="p-4 sm:p-6">
+          <CardContent className="p-0">
             {visitsLoading ? (
               <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                <p className="text-muted-foreground mt-2">Loading visits...</p>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                <p className="text-slate-600 mt-2">Loading visits...</p>
               </div>
             ) : visits.length === 0 ? (
               <div className="text-center py-8">
-                <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground">No visits found</p>
+                <Calendar className="w-12 h-12 text-slate-400 mx-auto mb-4" />
+                <p className="text-slate-600">No visits found</p>
                 <Button 
                   variant="outline" 
-                  className="mt-4"
+                  className="mt-4 border-slate-300 text-slate-700"
                   onClick={() => setIsVisitDialogOpen(true)}
                 >
                   <UserPlus className="w-4 h-4 mr-2" />
@@ -763,64 +815,67 @@ export default function ReceptionistDashboard() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b">
-                      <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Patient</th>
-                      <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Doctor</th>
-                      <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Scheduled</th>
-                      <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Status</th>
-                      <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Triage</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visits.slice(0, 10).map((visit) => (
-                      <tr key={visit.id} className="border-b hover:bg-muted/50">
-                        <td className="py-3 px-2">
+                <div className="min-w-full">
+                  <div className="bg-slate-50">
+                    <div className="grid grid-cols-3 lg:grid-cols-5 gap-4 p-4 text-xs font-medium text-slate-600 uppercase tracking-wider">
+                      <div>Patient</div>
+                      <div className="hidden lg:block">Doctor</div>
+                      <div className="hidden lg:block">Scheduled</div>
+                      <div>Status</div>
+                      <div>Triage</div>
+                    </div>
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {visits.slice(0, 5).map((visit) => (
+                      <div key={visit.id} className="p-4 hover:bg-slate-50/50 transition-colors">
+                        <div className="grid grid-cols-3 lg:grid-cols-5 gap-4 items-center">
                           <div>
-                            <p className="font-medium">
+                            <p className="font-medium text-slate-800 text-sm">
                               {visit.patient?.user?.firstName} {visit.patient?.user?.lastName}
                             </p>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-xs text-slate-500 mt-1">
                               {visit.patient?.nationalId}
                             </p>
                           </div>
-                        </td>
-                        <td className="py-3 px-2">
-                          {visit.doctor ? (
-                            <div>
-                              <p className="font-medium">
-                                Dr. {visit.doctor.user?.firstName} {visit.doctor.user?.lastName}
-                              </p>
-                              <p className="text-sm text-muted-foreground">
-                                {visit.doctor.specialty}
-                              </p>
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground">Not assigned</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-2">
-                          {visit.scheduledAt ? formatDate(visit.scheduledAt) : 'Not scheduled'}
-                        </td>
-                        <td className="py-3 px-2">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(visit.status)}`}>
-                            {visit.status.replace('_', ' ')}
-                          </span>
-                        </td>
-                        <td className="py-3 px-2">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTriageColor(visit.triageLevel)}`}>
-                            {visit.triageLevel}
-                          </span>
-                        </td>
-                      </tr>
+                          <div className="hidden lg:block">
+                            {visit.doctor ? (
+                              <div>
+                                <p className="font-medium text-slate-800 text-sm">
+                                  Dr. {visit.doctor.user?.firstName} {visit.doctor.user?.lastName}
+                                </p>
+                                <p className="text-xs text-slate-500 mt-1">
+                                  {visit.doctor.specialty}
+                                </p>
+                              </div>
+                            ) : (
+                              <span className="text-slate-400 text-sm">Not assigned</span>
+                            )}
+                          </div>
+                          <div className="hidden lg:block">
+                            <span className="text-slate-600 text-sm">
+                              {visit.scheduledAt ? formatDate(visit.scheduledAt) : 'Not scheduled'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(visit.status)}`}>
+                              {visit.status.replace('_', ' ')}
+                            </span>
+                          </div>
+                          <div>
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getTriageColor(visit.triageLevel)}`}>
+                              {getTriageIcon(visit.triageLevel)}
+                              <span className="ml-1">{visit.triageLevel}</span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
                     ))}
-                  </tbody>
-                </table>
-                {visits.length > 10 && (
-                  <div className="text-center mt-4">
-                    <p className="text-sm text-muted-foreground">
-                      Showing 10 of {visits.length} visits
+                  </div>
+                </div>
+                {visits.length > 5 && (
+                  <div className="text-center p-4 border-t border-slate-100">
+                    <p className="text-sm text-slate-600">
+                      Showing 5 of {visits.length} visits
                     </p>
                   </div>
                 )}
