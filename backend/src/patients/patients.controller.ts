@@ -1,4 +1,3 @@
-// src/patients/patients.controller.ts
 import {
   Controller,
   Get,
@@ -12,9 +11,9 @@ import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { PatientsService } from './patients.service';
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { UpdatePatientDto } from './dto/update-patient.dto';
-import { Patient } from 'src/entities/patient.entity';
-import { UsersService } from 'src/users/users.service';
-import { UserRole } from 'src/entities/user.entity';
+import { Patient } from '../entities/patient.entity';
+import { UsersService } from '../users/users.service';
+import { UserRole } from '../entities/user.entity';
 
 @ApiTags('Patients')
 @Controller('patients')

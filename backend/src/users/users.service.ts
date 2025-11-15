@@ -9,9 +9,9 @@ import * as bcrypt from 'bcrypt';
 import { User, UserRole } from '../entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { ClinicLogger } from 'src/common/logger/logger.service';
-import { PatientsService } from 'src/patients/patients.service';
-import { DoctorService } from 'src/doctors/doctors.service';
+import { ClinicLogger } from '../common/logger/logger.service';
+import { PatientsService } from '../patients/patients.service';
+import { DoctorService } from '../doctors/doctors.service';
 
 @Injectable()
 export class UsersService {

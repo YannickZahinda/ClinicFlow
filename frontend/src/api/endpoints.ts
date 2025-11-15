@@ -4,8 +4,18 @@ export const endpoints = {
     register: "/auth/register",
     me: "/users/profile",
   },
-  patients: "/patients",
-  doctors: "/doctors",
-  visits: "/visits",
+  patients: {
+    base: "/patients",
+    byId: (id: string) => `/patients/${id}`,
+  },
+  doctors: {
+    base: "/doctors",
+    byId: (id: string) => `/doctors/${id}`,
+  },
+  visits: {
+    base: "/visits",
+    byId: (id: string) => `/visits/${id}`,
+    byPatient: (patientId: string) => `/visits/patient/${patientId}`,
+  },
   queue: "/queue",
 };

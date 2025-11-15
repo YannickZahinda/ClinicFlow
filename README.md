@@ -31,8 +31,20 @@ docker-compose up --build -d
 # then visit http://localhost:3000 (frontend) and http://localhost:4000 (api)
 ```
 
+## Docker Deployment
+
+### Run Locally
+
+```bash
+# 1. Copy env
+cp .env.example .env
+
+# 2. Start app
+docker-compose up --build
+
 Environment variables are read from `.env` files in `./backend` and `./frontend` — a minimal `.env.example` is provided.
 
+```
 ---
 
 ## What I included in this repo (files created for the prototype)

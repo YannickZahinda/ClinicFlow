@@ -5,11 +5,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Doctor } from 'src/entities/doctor.entity';
+import { Doctor } from '../entities/doctor.entity';
 import { User } from '../entities/user.entity';
 import { ClinicLogger } from '../common/logger/logger.service';
 import { CreateDoctorDto } from './dto/create-doctor.dto';
-import { QueueService } from 'src/queues/queues.service';
+import { QueueService } from '../queues/queues.service';
 
 @Injectable()
 export class DoctorService {

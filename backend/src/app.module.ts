@@ -1,6 +1,4 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
@@ -11,8 +9,6 @@ import { AuthModule } from './auth/auth.module';
 import { PatientsModule } from './patients/patients.module';
 import { VisitsModule } from './visits/visits.module';
 import { QueueModule } from './queues/queues.module';
-import { DoctorService } from './doctors/doctors.service';
-import { DoctorController } from './doctors/doctors.controller';
 import { DoctorModule } from './doctors/doctors.module';
 
 @Module({
@@ -35,9 +31,7 @@ import { DoctorModule } from './doctors/doctors.module';
     VisitsModule,
     QueueModule,
     DoctorModule
-  ],
-  controllers: [AppController],
-  providers: [AppService],
+  ]
 })
 export class AppModule implements NestModule {
   constructor(private readonly logger: ClinicLogger) {}

@@ -1,6 +1,6 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Visit } from 'src/entities/visits.entity';
+import { Visit } from '../entities/visits.entity';
 import { VisitsService } from './visits.service';
 import { VisitsController } from './visits.controller';
 import { PatientsModule } from '../patients/patients.module';

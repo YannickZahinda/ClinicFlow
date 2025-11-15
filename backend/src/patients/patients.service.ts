@@ -11,7 +11,7 @@ import { Patient } from '../entities/patient.entity';
 import { UpdatePatientDto } from './dto/update-patient.dto';
 import { User } from '../entities/user.entity';
 import { CreatePatientDto } from './dto/create-patient.dto';
-import { ClinicLogger } from 'src/common/logger/logger.service';
+import { ClinicLogger } from '../common/logger/logger.service';
 
 @Injectable()
 export class PatientsService {
