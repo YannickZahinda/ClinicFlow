@@ -83,7 +83,16 @@ export class VisitsService {
 
 
   async findAll(): Promise<Visit[]> {
-    return this.visitRepo.find({ order: { createdAt: 'DESC' } });
+    return this.visitRepo.find({ 
+      relations: [
+        'patient',
+        'patient.user',
+        'doctor',
+        'doctor.user',
+        'receptionist',
+      ],
+      order: { createdAt: 'DESC' } 
+    });
   }
 
   async findOne(id: string) {

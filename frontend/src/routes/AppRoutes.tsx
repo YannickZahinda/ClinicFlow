@@ -7,6 +7,8 @@ import AdminDashboard from "../features/dashboard/AdminDashboard";
 import DoctorDashboard from "../features/dashboard/DoctorDashboard";
 import ReceptionistDashboard from "../features/dashboard/ReceptionistDashboard";
 import PatientDashboard from "../features/dashboard/PatientDashboard";
+import ProfilePage from "../components/ProfilePage";
+import ManagePatientsPage from "../components/ManagePatients";
 
 export default function AppRoutes() {
   const { user, isLoading } = useAuth();
@@ -59,6 +61,30 @@ export default function AppRoutes() {
           element={
             user ? (
               <DashboardLayout>{getDashboard()}</DashboardLayout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            user ? (
+              <DashboardLayout>
+                <ProfilePage />
+              </DashboardLayout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/manage-patients"
+          element={
+            user ? (
+              <DashboardLayout>
+                <ManagePatientsPage />
+              </DashboardLayout>
             ) : (
               <Navigate to="/login" replace />
             )

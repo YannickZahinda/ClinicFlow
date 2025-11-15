@@ -9,11 +9,14 @@ import {
 } from "../../../components/ui/card";
 import { Input } from "../../../components/ui/input";
 import { Button } from "../../../components/ui/button";
-import { useAuth } from "../../../context/AuthContext";
 
-export default function RegisterPage() {
+interface RegisterPageProps {
+  onSuccess?: () => void;
+  embedded?: boolean;
+}
+
+export default function RegisterPage({ onSuccess, embedded = false }: RegisterPageProps) {
   const navigate = useNavigate();
-  const { setUser } = useAuth();
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -77,12 +80,19 @@ export default function RegisterPage() {
 
       await register(payload);
 
-      const userData = await fetchMe();
+      // For normal registration flow, fetch user and navigate to dashboard
+      if (!embedded) {
+        // const userData = await fetchMe();
+        await fetchMe();
+        
+        navigate("/dashboard", { replace: true });
+      } else {
+        // For embedded mode (receptionist registering patients), just call success callback
+        if (onSuccess) {
+          onSuccess();
+        }
+      }
       
-      setUser(userData);
-     
-
-      navigate("/dashboard", { replace: true });
     } catch (err: any) {
       console.error("❌ [REGISTER] Registration failed:", err);
       setError(err.message || "Registration failed. Please try again.");
@@ -173,6 +183,68 @@ export default function RegisterPage() {
     </div>
   );
 
+  // Embedded mode - just the form without outer layout
+  if (embedded) {
+    return (
+      <form onSubmit={onSubmit}>
+        <CardContent className="space-y-4 max-h-[60vh] overflow-y-auto">
+          <Input
+            name="firstName"
+            placeholder="First Name"
+            onChange={onChange}
+            required
+          />
+          <Input
+            name="lastName"
+            placeholder="Last Name"
+            onChange={onChange}
+            required
+          />
+          <Input
+            name="email"
+            type="email"
+            placeholder="Email"
+            onChange={onChange}
+            required
+          />
+          <Input
+            name="phone"
+            placeholder="Phone Number"
+            onChange={onChange}
+            required
+          />
+          <Input
+            name="password"
+            type="password"
+            placeholder="Password"
+            onChange={onChange}
+            required
+          />
+          
+          {/* Force role to be patient in embedded mode for receptionist registration */}
+          <input type="hidden" name="role" value="patient" />
+          <div className="p-2 bg-blue-50 rounded-md">
+            <p className="text-sm text-blue-700 text-center">
+              Registering as Patient
+            </p>
+          </div>
+
+          {renderPatientFields()}
+
+          {error && (
+            <div className="text-red-500 text-sm text-center">{error}</div>
+          )}
+        </CardContent>
+        <CardFooter className="flex flex-col space-y-3 pt-4">
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Registering Patient..." : "Register Patient"}
+          </Button>
+        </CardFooter>
+      </form>
+    );
+  }
+
+  // Normal mode - full page with layout
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100">
       <Card className="w-full max-w-md p-4 shadow-lg">
