@@ -29,6 +29,7 @@ export interface Doctor {
   specialty: string;
   yearsOfExperience: number;
   phoneNumber: string;
+  avgConsultationTime: number;
   address: string;
   user?: User;
   createdAt: string;
@@ -57,4 +58,75 @@ export interface ApiResponse<T> {
   success: boolean;
   data: T;
   message?: string;
+}
+
+
+export interface QueueItem {
+  id: string;
+  position: number;
+  triageLevel: string;
+  estimatedWaitingTime: string;
+  createdAt: string;
+  updatedAt: string;
+  visit: {
+    id: string;
+    status: string;
+    triageLevel: string;
+    scheduledAt: string;
+    createdAt: string;
+    updatedAt: string;
+    patient: {
+      id: string;
+      nationalId: string;
+      gender: string;
+      dateOfBirth: string;
+      address: string;
+      emergencyContact: string;
+      createdAt: string;
+      updatedAt: string;
+      user: {
+        id: string;
+        email: string;
+        firstName: string;
+        lastName: string;
+        phone: string;
+        role: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+      };
+    };
+    doctor: { 
+      id: string;
+      avgConsultationTime: number;
+      specialty: string;
+      yearsOfExperience: number;
+      phoneNumber: string;
+      address: string;
+      createdAt: string;
+      updatedAt: string;
+      user: {
+        id: string;
+        email: string;
+        firstName: string;
+        lastName: string;
+        phone: string;
+        role: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+      };
+    };
+    receptionist?: { 
+      id: string;
+      email: string;
+      firstName: string;
+      lastName: string;
+      phone: string;
+      role: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+    };
+  };
 }

@@ -25,8 +25,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { patientsApi, visitsApi, doctorsApi, queueApi } from "../../api";
-import type { Patient, Visit, Doctor } from "../../api";
-import type { QueueItem } from "../../api/queue.api";
+import type { Patient, Visit, Doctor, QueueItem } from "../../api";
 import { useToast } from "../../hooks/use-toast";
 
 export default function ReceptionistDashboard() {
@@ -52,17 +51,6 @@ export default function ReceptionistDashboard() {
     scheduledAt: ""
   });
 
-  // Color scheme
-  // const colors = {
-  //   primary: "#3B82F6",    // Blue
-  //   secondary: "#8B5CF6",  // Purple
-  //   success: "#10B981",    // Emerald
-  //   warning: "#F59E0B",    // Amber
-  //   danger: "#EF4444",     // Red
-  //   info: "#06B6D4"        // Cyan
-  // };
-
-  // Load visits when component mounts
   useEffect(() => {
     loadVisits();
     loadPatients();

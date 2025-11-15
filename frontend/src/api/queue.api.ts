@@ -1,43 +1,6 @@
 import axiosClient from "./axiosClient";
 import type { ApiResponse } from "./types";
-
-export interface QueueItem {
-  id: string;
-  position: number;
-  triageLevel: string;
-  estimatedWaitingTime: string;
-  createdAt: string;
-  updatedAt: string;
-  visit: {
-    id: string;
-    status: string;
-    triageLevel: string;
-    scheduledAt: string;
-    createdAt: string;
-    updatedAt: string;
-    patient: {
-      id: string;
-      nationalId: string;
-      gender: string;
-      dateOfBirth: string;
-      address: string;
-      emergencyContact: string;
-      createdAt: string;
-      updatedAt: string;
-      user: {
-        id: string;
-        email: string;
-        firstName: string;
-        lastName: string;
-        phone: string;
-        role: string;
-        isActive: boolean;
-        createdAt: string;
-        updatedAt: string;
-      };
-    };
-  };
-}
+import type { QueueItem } from "./types";
 
 export const queueApi = {
   getAll: async (): Promise<QueueItem[]> => {

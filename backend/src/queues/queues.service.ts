@@ -76,9 +76,17 @@ export class QueueService {
     });
   }
 
-  //Get full queue, ordered by position
   async getQueue(): Promise<Queue[]> {
-    return this.queueRepo.find({ order: { position: 'ASC' } });
+    return this.queueRepo.find({
+      relations: [
+        'visit',
+        'visit.patient',
+        'visit.patient.user',
+        'visit.doctor', 
+        'visit.doctor.user',
+      ],
+      order: { position: 'ASC' },
+    });
   }
 
   async getNextPatient(): Promise<Queue | null> {
